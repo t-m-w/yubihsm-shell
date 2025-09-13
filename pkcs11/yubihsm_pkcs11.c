@@ -946,12 +946,16 @@ CK_DEFINE_FUNCTION(CK_RV, C_CloseSession)(CK_SESSION_HANDLE hSession) {
       if (yrc != YHR_SUCCESS) {
         DBG_ERR("Failed closing device session: %s, continuing",
                 yh_strerror(yrc));
+      } else {
+        DBG_INFO("Closed device session");
       }
 
       yrc = yh_destroy_session(&session->slot->device_session);
       if (yrc != YHR_SUCCESS) {
         DBG_ERR("Failed destroying session: %s", yh_strerror(yrc));
         // TODO: should we handle the error cases here better?
+      } else {
+        DBG_INFO("Destroyed device session");
       }
       session->slot->device_session = NULL;
     }
@@ -1000,11 +1004,15 @@ CK_DEFINE_FUNCTION(CK_RV, C_CloseAllSessions)(CK_SLOT_ID slotID) {
     if (yrc != YHR_SUCCESS) {
       DBG_ERR("Failed closing device session: %s, continuing",
               yh_strerror(yrc));
+    } else {
+      DBG_INFO("Closed device session");
     }
     yrc = yh_destroy_session(&slot->device_session);
     if (yrc != YHR_SUCCESS) {
       // TODO: handle or ignore these errrors?
       DBG_ERR("Failed destroying device session: %s", yh_strerror(yrc));
+    } else {
+      DBG_INFO("Destroyed device session");
     }
     slot->device_session = NULL;
   }
@@ -1188,6 +1196,8 @@ CK_DEFINE_FUNCTION(CK_RV, C_Logout)(CK_SESSION_HANDLE hSession) {
     DBG_ERR("Failed closing session: %s", yh_strerror(yrc));
     rv = yrc_to_rv(yrc);
     goto c_l_out;
+  } else {
+    DBG_INFO("Closed device session");
   }
 
   yrc = yh_destroy_session(&session->slot->device_session);
@@ -1195,6 +1205,8 @@ CK_DEFINE_FUNCTION(CK_RV, C_Logout)(CK_SESSION_HANDLE hSession) {
     DBG_ERR("Failed destroying session: %s", yh_strerror(yrc));
     rv = yrc_to_rv(yrc);
     goto c_l_out;
+  } else {
+    DBG_INFO("Destroyed device session");
   }
 
   session->slot->device_session = NULL;
@@ -6349,6 +6361,7 @@ CK_DEFINE_FUNCTION(CK_RV, C_LoginUser)
       }
       goto c_l_out;
     }
+    DBG_INFO("Created device session");
   } else { // Symmetric authentication
     yrc =
       yh_create_session_derived(session->slot->connector, key_id, pPin,
@@ -6363,6 +6376,7 @@ CK_DEFINE_FUNCTION(CK_RV, C_LoginUser)
       }
       goto c_l_out;
     }
+    DBG_INFO("Created device session");
 
     yrc = yh_authenticate_session(session->slot->device_session);
     if (yrc != YHR_SUCCESS) {
