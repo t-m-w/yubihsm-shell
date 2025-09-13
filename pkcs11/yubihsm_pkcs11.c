@@ -4546,6 +4546,13 @@ c_sf_out:
     if (terminate == true) {
       session->operation.type = OPERATION_NOOP;
       sign_mechanism_cleanup(&session->operation);
+      yh_rc yrc = yh_util_close_session(session->slot->device_session);
+      if (yrc != YHR_SUCCESS) {
+        DBG_ERR("Failed closing device session: %s, continuing",
+                yh_strerror(yrc));
+      } else {
+        DBG_INFO("Closed device session");
+      }
     }
   }
 
